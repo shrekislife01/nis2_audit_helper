@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load setvar %}
+{% block title %}Audit részletek{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ audit.name }}</h2>
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <p><strong>Feltöltő:</strong> {{ audit.uploader }}</p>
+            <p><strong>Feltöltés dátuma:</strong> {{ audit.uploaded_at }}</p>
+            {% if audit.vmi == None %}
+                <div class="alert alert-warning mt-3">
+                    <strong>Az audit nincs kiértékelve.</strong>
+                </div>
+
+                <a href="{% url 'audit_evaluate' audit.id %}" class="btn btn-primary">
+                    Kiértékelés
+                </a>
+
+            {% elif audit.status == "unchecked" %}
+                <div class="alert alert-info mt-3">
+                    <strong>Az audit ki van értékelve, de újraelemzés ajánlott.</strong>
+                </div>
+                <a href="{% url 'audit_evaluate' audit.id %}" class="btn btn-primary">
+                    Újra értékelés
+                </a>
+
+            {% else %}
+                {% if audit.vmi >= 95 %}
+                    {% setvar "success" as vmi_color %}
+                    {% setvar "Megfelel (elhanyagolható kockázat)" as vmi_text %}
+                {% elif audit.vmi >= 90 %}
+                    {% setvar "primary" as vmi_color %}
+                    {% setvar "Alacsony kockázattal megfelel" as vmi_text %}
+                {% elif audit.vmi >= 80 %}
+                    {% setvar "warning" as vmi_color %}
+                    {% setvar "Jelentős kockázattal megfelel" as vmi_text %}
+                {% elif audit.vmi >= 70 %}
+                    {% setvar "danger" as vmi_color %}
+                    {% setvar "Magas kockázattal megfelel" as vmi_text %}
+                {% else %}
+                    {% setvar "dark" as vmi_color %}
+                    {% setvar "Nem felel meg (kritikus kockázat)" as vmi_text %}
+                {% endif %}
+
+
+                <div class="card border-{{ vmi_color }} mt-3 mb-3">
+                    <div class="card-header bg-{{ vmi_color }} text-white">
+                        <strong>Audit VMI értékelés</strong>
+                    </div>
+                    <div class="card-body">
+                        <h5>
+                            VMI: <strong>{{ audit.vmi|floatformat:2 }}</strong>
+                            <span class="badge bg-{{ vmi_color }}">{{ vmi_text }}</span>
+                        </h5>
+
+                        <hr>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Biztosító követelmények hiba átlaga:</strong> {{ audit.avg_biztosito|floatformat:2 }}</p>
+                                <p><strong>Támogató követelmények hiba átlaga:</strong> {{ audit.avg_tamogato|floatformat:2 }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Megfelelt (M) – Biztosító:</strong> {{ audit.count_biztosito }}</p>
+                                <p><strong>Megfelelt (M) – Támogató:</strong> {{ audit.count_tamogato }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <a href="{% url 'audit_evaluate' audit.id %}" class="btn btn-primary">
+                    Újra értékelés
+                </a>
+            {% endif %}
+            <a href="{% url 'generate_offers' audit.id %}" class="btn btn-secondary">
+                    Ajánlatok generálása
+            </a>
+        </div>
+    </div>
+
+    <h4 class="mt-4">Teljesített követelmények összesen: {{ total_measures }}</h4>
+
+    <div class="accordion mt-3" id="categoriesAccordion">
+        {% for category, items in categorized_measures.items %}
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="heading-{{ forloop.counter }}">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#collapse-{{ forloop.counter }}">
+                    {{ category }} ({{ items|length }} db)
+                </button>
+            </h2>
+            <div id="collapse-{{ forloop.counter }}" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Megnevezés</th>
+                                <th>Típus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in items %}
+                            <tr>
+                                <td>{{ m.id }}</td>
+                                <td>{{ m.name }}</td>
+                                <td>{{ m.tipus }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

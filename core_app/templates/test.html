@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Főoldal – Audit app{% endblock %}
+{% block content %}
+<div class="row g-4">
+<div class="col-12 col-lg-6">
+<div class="card glass h-100">
+<div class="card-body">
+<h5 class="card-title">Új audit feltöltése</h5>
+<p class="card-text muted">Hozz létre egy új auditot és jelöld az elért pontokat. (Csak frontend minta, backend nélkül.)</p>
+<a class="btn btn-primary" href="{% url 'audit_upload' %}">Megnyitás</a>
+</div>
+</div>
+</div>
+<div class="col-12 col-lg-6">
+<div class="card glass h-100">
+<div class="card-body">
+<h5 class="card-title">Meglévő auditok megtekintése</h5>
+<p class="card-text muted">Böngészd a korábban feltöltött auditokat mintadatokkal, kattints a részletekre.</p>
+<a class="btn btn-primary" href="{% url 'audits_list' %}">Megnyitás</a>
+</div>
+</div>
+</div>
+</div>
+{% endblock %}

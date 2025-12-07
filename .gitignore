@@ -1,0 +1,62 @@
+# Django
+*.log
+*.pot
+*.pyc
+*.pyo
+*.mo
+*.sqlite3
+db.sqlite3
+media/
+staticfiles/
+static/
+__pycache__/
+local_settings.py
+
+# Python
+*.py[cod]
+*$py.class
+.env
+.venv
+venv/
+env/
+ENV/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+pytest_cache/
+nosetests.xml
+coverage.xml
+
+# IDEs and editors
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Migrations cache (optional, remove if you keep migrations in git)
+**/migrations/**/__pycache__/
+**/migrations/**/.*  
+!**/migrations/**/__init__.py
+
+# Secrets / credentials
+*.env
+.env.*
+*.key
+*.pem
+
+# MyPy / Ruff / Pyright
+.mypy_cache/
+.dmypy.json
+ruff_cache/
+pyrightconfig.json

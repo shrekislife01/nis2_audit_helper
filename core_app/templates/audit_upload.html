@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}Új audit feltöltése{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Új audit feltöltése</h4>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary btn-sm" type="button" id="expandAll">Összes nyitása</button>
+    <button class="btn btn-outline-secondary btn-sm" type="button" id="collapseAll">Összes zárása</button>
+  </div>
+</div>
+
+<form id="auditForm" method="post" action="">
+  {% csrf_token %}
+
+    <div class="mb-3">
+    <input id="uploaderName" name="uploader" class="form-control" placeholder="Pl. Gotome Oszkár" required>
+  </div>
+
+  <div class="mb-3">
+    <label for="auditName" class="form-label">Audit neve</label>
+    <input id="auditName" name="name" class="form-control" placeholder="Pl. 2025 Q3 NIS2 belső audit" required>
+  </div>
+
+  <div class="accordion accordion-flush" id="categoriesAccordion">
+    {% for cat in categories %}
+      {% with i=forloop.counter %}
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="heading-{{ i }}">
+          <button class="accordion-button collapsed" type="button"
+                  data-bs-toggle="collapse" data-bs-target="#collapse-{{ i }}"
+                  aria-expanded="false" aria-controls="collapse-{{ i }}">
+            <span class="me-2">{{ cat.category }}</span>
+            <span class="badge text-bg-secondary">{{ cat.measures|length }}</span>
+          </button>
+        </h2>
+        <div id="collapse-{{ i }}" class="accordion-collapse collapse"
+             aria-labelledby="heading-{{ i }}" data-bs-parent="#categoriesAccordion">
+          <div class="accordion-body">
+
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-sm-8">
+                <input type="search" class="form-control form-control-sm cat-filter"
+                       placeholder="Keresés ezen kategórián belül…" data-target="#list-{{ i }}">
+              </div>
+              <div class="col-sm-4 text-sm-end">
+                <button class="btn btn-link btn-sm p-0 me-3 select-all"
+                        type="button" data-target="#list-{{ i }}">Mind kijelöl</button>
+                <button class="btn btn-link btn-sm p-0 clear-all"
+                        type="button" data-target="#list-{{ i }}">Kijelölések törlése</button>
+              </div>
+            </div>
+
+            <div id="list-{{ i }}" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-2">
+              {% for m in cat.measures %}
+                <div class="col measure-item">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="measures" value="{{ m.id }}" id="m-{{ m.id }}">
+                    <label class="form-check-label" for="m-{{ m.id }}">{{ m.name }}</label>
+                  </div>
+                </div>
+              {% empty %}
+                <em class="text-muted">Nincs intézkedés felvéve ehhez a kategóriához.</em>
+              {% endfor %}
+            </div>
+
+          </div>
+        </div>
+      </div>
+      {% endwith %}
+    {% endfor %}
+  </div>
+
+  <div class="d-flex gap-2 mt-4">
+    <button type="submit" class="btn btn-primary">Mentés</button>
+    <a class="btn btn-outline-secondary" href="{% url 'audits_list' %}">Vissza a listához</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Expand/Collapse all
+  (function () {
+    const acc = document.getElementById('categoriesAccordion');
+    const expandAllBtn = document.getElementById('expandAll');
+    const collapseAllBtn = document.getElementById('collapseAll');
+
+    expandAllBtn.addEventListener('click', () => {
+      acc.querySelectorAll('.accordion-collapse').forEach(el => {
+        const c = bootstrap.Collapse.getOrCreateInstance(el);
+        c.show();
+      });
+    });
+
+    collapseAllBtn.addEventListener('click', () => {
+      acc.querySelectorAll('.accordion-collapse.show').forEach(el => {
+        const c = bootstrap.Collapse.getOrCreateInstance(el);
+        c.hide();
+      });
+    });
+  })();
+
+  // Per-category search (simple client-side filter)
+  document.querySelectorAll('.cat-filter').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const listSel = e.target.dataset.target;
+      const list = document.querySelector(listSel);
+      if (!list) return;
+
+      list.querySelectorAll('.measure-item').forEach(item => {
+        const label = item.querySelector('.form-check-label')?.textContent.toLowerCase() || '';
+        item.style.display = label.includes(q) ? '' : 'none';
+      });
+    });
+  });
+
+  // Select/Clear all within a category
+  document.querySelectorAll('.select-all').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const list = document.querySelector(btn.dataset.target);
+      list?.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true);
+    });
+  });
+  document.querySelectorAll('.clear-all').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const list = document.querySelector(btn.dataset.target);
+      list?.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    });
+  });
+
+  const form = document.getElementById('auditForm');
+  const submitBtn = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', () => {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Mentés';
+  });
+  
+</script>
+{% endblock %}

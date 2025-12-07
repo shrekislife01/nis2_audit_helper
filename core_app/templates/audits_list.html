@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Meglévő auditok – Audit app{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Meglévő auditok</h4>
+    <a href="{% url 'audit_upload' %}" class="btn btn-primary">
+        Új audit
+    </a>
+</div>
+
+<div id="auditsContainer" class="row g-3"></div>
+{% endblock %}
+
+{% block scripts %}
+{{ audits|json_script:"audits-data" }}
+<script>
+(function render() {
+    const audits = JSON.parse(document.getElementById('audits-data').textContent || '[]');
+    const container = document.getElementById('auditsContainer');
+
+    if (!audits || audits.length === 0) {
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-info mb-0">
+                    Nincsenek auditok.
+                </div>
+            </div>`;
+        return;
+    }
+
+    function cardHtml(a) {
+        const completed = (a.selected && a.selected.length) || 0;
+        const uploaded_at = a.uploaded_at ? new Date(a.uploaded_at) : null;
+        const createdLabel = uploaded_at
+            ? uploaded_at.toLocaleDateString('hu-HU', { year: 'numeric', month: '2-digit', day: '2-digit' })
+            : '';
+
+        return `
+<div class="col-12 col-md-6 col-xl-4">
+    <div class="card shadow-sm h-100">
+        <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-1">${a.name || ''}</h5>
+            <p class="card-subtitle text-muted small mb-3">
+                Feltöltő: ${a.uploader || '–'}
+            </p>
+            <p class="text-muted small mb-3">
+                Létrehozva: ${createdLabel || 'ismeretlen'}
+            </p>
+            <div class="mt-auto d-flex justify-content-between align-items-center">
+                <span class="badge bg-info">
+                    ${completed} jelölés
+                </span>
+                <a
+                    class="btn btn-sm btn-outline-primary"
+                    href="/audits/${a.id}/">
+                    Részletek
+                </a>
+            </div>
+        </div>
+    </div>
+</div>`;
+    }
+
+    container.innerHTML = audits.map(cardHtml).join('');
+})();
+</script>
+{% endblock %}
+
+
+
+

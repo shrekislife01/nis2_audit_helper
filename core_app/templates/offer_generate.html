@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>Ajánlott intézkedések (Audit: {{ audit_id }})</h2>
+
+    <table class="table table-bordered mt-4">
+        <thead>
+            <tr>
+                <th>Ajánlott intézkedés</th>
+                <th>Audit által már teljesített előfeltételek</th>
+                <th>Hiányzó előfeltételek</th>
+                <th>Hány lépésre van az audit állapotától</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for o in offers %}
+            <tr>
+                <td><strong>{{ o.name }}</strong></td>
+
+                <td>
+                    {% if o.checked_dependencies %}
+                        <ul>
+                        {% for dep in o.checked_dependencies %}
+                            <li>{{ dep }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <span class="text-muted">nincs</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if o.missing_dependencies %}
+                        <ul>
+                        {% for dep in o.missing_dependencies %}
+                            <li>{{ dep }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <span class="text-success">minden előfeltétel teljesült</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if o.ladder_depth %}
+                        {{ o.ladder_depth }}
+                    {% else %}
+                        <span class="text-muted">nincs elérés</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+{% endblock %}
